@@ -1,0 +1,13 @@
+$TTL 300
+@       IN  SOA ns1.lab. admin.lab. (
+                2026112701 ; Serial
+                3600       ; Refresh
+                600        ; Retry
+                86400      ; Expire
+                60 )       ; Negative Cache TTL
+;
+        IN  NS  ns1.lab.
+ns1     IN  A   __DNS_AUTH_IP__
+bank    IN  A   __WEBSERVER_IP__
+shop    IN  A   __WEBSERVER_IP__
+news    IN  A   __WEBSERVER_IP__

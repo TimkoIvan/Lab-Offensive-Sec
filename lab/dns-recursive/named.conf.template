@@ -1,0 +1,24 @@
+include "/etc/bind/rndc.key";
+
+controls {
+    inet 127.0.0.1 port 953 allow { 127.0.0.1; } keys { "rndc-key"; };
+};
+
+options {
+    directory "/var/cache/bind";
+    dump-file "/var/cache/bind/named_dump.db";
+    listen-on { any; };
+    listen-on-v6 { none; };
+    allow-query { any; };
+    allow-recursion { any; };
+    recursion yes;
+    dnssec-validation __DNSSEC_VALIDATION__;
+    # RFC 7873 DNS cookies: toggleable via SEND_COOKIE env var for defense analysis
+    send-cookie __SEND_COOKIE__;
+};
+
+zone "lab" IN {
+    type forward;
+    forward only;
+    forwarders { __UPSTREAM_DNS_IP__; };
+};

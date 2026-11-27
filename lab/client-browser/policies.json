@@ -1,0 +1,23 @@
+{
+  "policies": {
+    "Certificates": {
+      "Install": [
+        "/lab-certs/lab-ca.crt"
+      ]
+    },
+    "Homepage": {
+      "URL": "http://bank.lab/",
+      "StartPage": "homepage"
+    },
+    "Preferences": {
+      "dom.security.https_only_mode": {
+        "Value": false,
+        "Status": "default"
+      },
+      "dom.security.https_first": {
+        "Value": false,
+        "Status": "default"
+      }
+    }
+  }
+}

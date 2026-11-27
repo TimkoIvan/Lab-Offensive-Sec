@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nettool"
+version = "0.1.0"
+description = "2IC80 modular network interception and protocol analysis tool skeleton"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "scapy>=2.5.0",
+    "netfilterqueue>=1.1.0",
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+nettool = "nettool.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
