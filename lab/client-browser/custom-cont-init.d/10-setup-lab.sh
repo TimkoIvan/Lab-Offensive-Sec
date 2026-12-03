@@ -22,6 +22,10 @@ fi
 
 # Route WAN traffic explicitly through the LAN router while preserving gui-mgmt for noVNC
 ip route replace "$WAN_SUBNET" via "$ROUTER_IP"
+# Drop the default route (via the non-internal gui-mgmt bridge) so the demo browser
+# cannot reach the real internet. Lab traffic still works: .lab/WAN via the router,
+# noVNC inbound via the directly-connected gui-mgmt subnet (not the default route).
+ip route del default 2>/dev/null || true
 printf "nameserver %s\n" "$DNS_SERVER_IP" > /etc/resolv.conf
 
 echo "[client-browser] Configured route ${WAN_SUBNET} via ${ROUTER_IP}, dns=${DNS_SERVER_IP}"
