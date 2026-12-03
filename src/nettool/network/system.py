@@ -3,12 +3,15 @@
 from types import TracebackType
 
 
-def set_ip_forwarding(enabled: bool) -> None:
-    """Toggle kernel IPv4 forwarding (`/proc/sys/net/ipv4/ip_forward`).
+_IP_FORWARD = "/proc/sys/net/ipv4/ip_forward"
 
-    TODO: Persist original value before modifying so cleanup restores it safely.
-    """
-    raise NotImplementedError("network.system.set_ip_forwarding() is not implemented yet.")
+
+def set_ip_forwarding(enabled: bool) -> None:
+    """Toggle kernel IPv4 forwarding (`/proc/sys/net/ipv4/ip_forward`)."""
+    # ponytail: forces on/off rather than snapshotting; SystemStateGuard owns
+    # full save/restore. Fine for the ARP MITM which only needs it on while active.
+    with open(_IP_FORWARD, "w") as f:
+        f.write("1" if enabled else "0")
 
 
 class SystemStateGuard:

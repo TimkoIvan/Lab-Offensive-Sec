@@ -52,9 +52,26 @@ def build_network_context(
     interface: str | None = None,
     gateway: str | None = None,
 ) -> NetworkContext:
-    """Build a complete `NetworkContext` for the current LAN environment.
+    """Build a `NetworkContext` for the current LAN environment.
 
-    TODO: Combine `detect_interface()`, `get_default_gateway()`, and `discover_hosts()`
-    so the tool adapts automatically to different subnets and host counts.
+    ponytail: minimal version — takes the interface/gateway from CLI flags and
+    pulls local IP/MAC and the default gateway from scapy's routing table. Leaves
+    `hosts` empty (silent mode uses `config.targets`); implement the per-field
+    discovery stubs above for aggressive-mode host sweeps and auto-detection.
     """
-    raise NotImplementedError("network.discovery.build_network_context() is not implemented yet.")
+    from scapy.all import conf, get_if_addr, get_if_hwaddr
+
+    iface = interface or conf.iface
+    if gateway is None:
+        _, _, gateway = conf.route.route("0.0.0.0")  # default-route gateway ip
+    local_ip = get_if_addr(iface)
+
+    return NetworkContext(
+        interface=str(iface),
+        local_ip=local_ip,
+        local_mac=get_if_hwaddr(iface),
+        subnet_cidr="",
+        gateway_ip=gateway,
+        gateway_mac="",  # resolved by the ARP module via ARP request
+        hosts=[],
+    )
