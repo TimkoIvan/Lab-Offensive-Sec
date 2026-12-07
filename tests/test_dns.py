@@ -127,8 +127,8 @@ class TestResponseBuilder(unittest.TestCase):
             )
         )
         cases = [
-            (DnsSpoofRole.CLIENT, 0),    # impersonate resolver → aa=0
-            (DnsSpoofRole.RESOLVER, 1),  # impersonate authority → aa=1
+            (DnsSpoofRole.CLIENT, 0),    # impersonate resolver -> aa=0
+            (DnsSpoofRole.RESOLVER, 1),  # impersonate authority -> aa=1
         ]
         for role, expected_aa in cases:
             with self.subTest(role=role.value):

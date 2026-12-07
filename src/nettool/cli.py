@@ -120,9 +120,9 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[r.value for r in DnsSpoofRole],
         default=DnsSpoofRole.CLIENT.value,
         help=(
-            "DNS attack path: 'client' forges on the client→resolver path "
+            "DNS attack path: 'client' forges on the client->resolver path "
             "(impersonate resolver, aa=0); 'resolver' forges on the "
-            "resolver→authoritative path (impersonate auth, aa=1). "
+            "resolver->authoritative path (impersonate auth, aa=1). "
             "Default: client."
         ),
     )

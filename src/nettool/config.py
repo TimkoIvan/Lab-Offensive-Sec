@@ -23,16 +23,16 @@ class DnsSpoofRole(str, Enum):
     """Which path the DNS module forges responses on.
 
     CLIENT:
-        Forge on the client→resolver path. The tool impersonates the
+        Forge on the client->resolver path. The tool impersonates the
         recursive resolver, so replies carry ``aa=0``. This is what the
         module does when ARP has positioned it between the victim host
         and the LAN resolver.
 
     RESOLVER:
-        Forge on the resolver→authoritative path (Kaminsky-style cache
-        poisoning). The tool impersonates the authoritative server, so
-        replies carry ``aa=1``. Requires ARP to position the tool
-        between the recursive resolver and the upstream authority.
+        Forge on the resolver->authoritative path. The tool impersonates
+        the authoritative server, so replies carry ``aa=1``. Requires 
+        ARP to position the tool between the recursive resolver and the
+        upstream authority.
     """
 
     CLIENT = "client"

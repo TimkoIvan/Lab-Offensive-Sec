@@ -14,12 +14,6 @@ iptables rules and ``ip_forward`` are managed by
 :class:`nettool.network.system.SystemStateGuard`, so ``cleanup()``
 restores the host to its pre-run state even on crash.
 
-For the ``dns-recursive`` cache testing scenario: because matching queries
-are dropped before they ever reach the resolver, the resolver's cache is
-not populated by the client path.  Use the ARP module to position the tool
-as MITM, then ``rndc dumpdb -cache`` on ``dns-recursive`` to observe the
-effect of any manually injected packets.
-
 The forged response's ``aa`` bit depends on the role selected via
 ``--dns-spoof-role``: ``client`` impersonates the recursive resolver
 (``aa=0``) and ``resolver`` impersonates an authoritative server
