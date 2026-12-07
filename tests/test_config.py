@@ -78,6 +78,20 @@ class TestConfigAndCli(unittest.TestCase):
         )
         self.assertEqual(rc, 0)
 
+    def test_dns_spoof_role_default(self) -> None:
+        cfg = parse_config([])
+        from nettool.config import DnsSpoofRole
+        self.assertEqual(cfg.dns_spoof_role, DnsSpoofRole.CLIENT)
+
+    def test_dns_spoof_role_resolver(self) -> None:
+        cfg = parse_config(["--dns-spoof-role", "resolver"])
+        from nettool.config import DnsSpoofRole
+        self.assertEqual(cfg.dns_spoof_role, DnsSpoofRole.RESOLVER)
+
+    def test_dns_spoof_role_invalid_choice_exits(self) -> None:
+        with self.assertRaises(SystemExit):
+            parse_config(["--dns-spoof-role", "authoritative"])
+
 
 if __name__ == "__main__":
     unittest.main()

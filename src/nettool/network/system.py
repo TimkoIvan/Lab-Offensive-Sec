@@ -52,21 +52,38 @@ def get_ip_forwarding(*, path: Path = IP_FORWARD_PATH) -> bool:
     return raw == "1"
 
 
-def set_ip_forwarding(enabled: bool, *, path: Path = IP_FORWARD_PATH) -> bool:
+def set_ip_forwarding(enabled: bool, *, path: Path = IP_FORWARD_PATH) -> bool | None:
     """Toggle kernel IPv4 forwarding (`/proc/sys/net/ipv4/ip_forward`).
 
-    Returns the previous forwarding state so callers can restore it during cleanup.
+    Returns the previous value if a change was actually written, or ``None``
+    if the file was already in the desired state (nothing to restore later).
+
+    Inside Docker containers ``/proc/sys`` is mounted read-only, so a write
+    will raise ``EROFS``.  In that case callers must ensure the desired
+    value is present at container creation time, e.g. via compose::
+
+        sysctls:
+          - net.ipv4.ip_forward=1
     """
     previous = get_ip_forwarding(path=path)
+    if previous == enabled:
+        logger.debug(
+            "%s already at %d; leaving untouched.", path, int(enabled)
+        )
+        return None
+
     target_value = "1" if enabled else "0"
     try:
         path.write_text(f"{target_value}\n", encoding="utf-8")
     except OSError as exc:
         raise SystemStateError(
-            f"Failed to set IP forwarding to {target_value} in {path}: {exc}"
+            f"Failed to set IP forwarding to {target_value} in {path}: {exc}. "
+            f"Inside Docker, /proc/sys is read-only; set "
+            f"`sysctls: [net.ipv4.ip_forward=1]` on the tool-node service "
+            f"in docker-compose.yml and recreate the container."
         ) from exc
 
-    logger.info("Set %s=%s (was %s)", path, target_value, "1" if previous else "0")
+    logger.info("Set %s=%s (was %s)", path, target_value, int(previous))
     return previous
 
 

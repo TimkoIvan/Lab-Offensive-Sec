@@ -1,13 +1,13 @@
 """Unified CLI entrypoint and orchestrator for nettool."""
 
 import argparse
-from contextlib import ExitStack
 import signal
 import sys
 import threading
+from contextlib import ExitStack
 
 from nettool import __version__
-from nettool.config import LabToolConfig, ModuleName, OperationMode
+from nettool.config import DnsSpoofRole, LabToolConfig, ModuleName, OperationMode
 from nettool.modules import ArpModule, BaseModule, DnsModule, HttpProxyModule
 from nettool.network.discovery import build_network_context
 from nettool.utils.logger import setup_logger
@@ -116,6 +116,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Domain-to-IP mapping for DNS handling (repeatable).",
     )
     parser.add_argument(
+        "--dns-spoof-role",
+        choices=[r.value for r in DnsSpoofRole],
+        default=DnsSpoofRole.CLIENT.value,
+        help=(
+            "DNS attack path: 'client' forges on the client->resolver path "
+            "(impersonate resolver, aa=0); 'resolver' forges on the "
+            "resolver->authoritative path (impersonate auth, aa=1). "
+            "Default: client."
+        ),
+    )
+    parser.add_argument(
         "--proxy-port",
         type=int,
         default=8080,
@@ -153,6 +164,7 @@ def parse_config(argv: list[str] | None = None) -> LabToolConfig:
         targets=tuple(_split_csv_list(args.targets)),
         gateway=args.gateway,
         domains=_parse_domains(args.domains),
+        dns_spoof_role=DnsSpoofRole(args.dns_spoof_role),
         proxy_port=args.proxy_port,
         interval_sec=args.interval,
         dry_run=args.dry_run,
@@ -189,6 +201,7 @@ def main(argv: list[str] | None = None) -> int:
         logger.info("  targets    = %s", list(config.targets) or "auto")
         logger.info("  gateway    = %s", config.gateway or "auto")
         logger.info("  domains    = %s", config.domains or "{}")
+        logger.info("  dns_role   = %s", config.dns_spoof_role.value)
         logger.info("  proxy_port = %d", config.proxy_port)
         logger.info("  interval   = %.2fs", config.interval_sec)
         return 0
