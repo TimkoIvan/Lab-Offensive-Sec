@@ -173,3 +173,43 @@ docker compose exec router tcpdump -i any -w /captures/router-demo.pcap
 - **Key Deadlines:**
   - **7 December 2026:** Midterm code deliverable on Canvas (working proof-of-work pushed to this GitHub repository).
   - **17 January 2027:** Final deliverable on Canvas (final code in this repo, ≤ 2500-word technical report including the mandatory *AI usage disclosure*, and ≤ 3-minute voiced demo video).
+
+---
+
+## Running notes
+
+Assuming you've already run `docker compose up -d --build`
+
+### Verifying DNS poisoning Works (poisoning client when it queries recursive DNS cache)
+
+```bash
+# 1. Record tool-node's MAC and flush the resolver cache, so the "before" answer below is guaranteed fresh.
+TOOL_MAC=$(docker compose exec -T tool-node cat /sys/class/net/eth0/address | tr -d '\r')
+echo "tool-node MAC: $TOOL_MAC"
+docker compose exec dns-recursive rndc flush
+
+# ask for address of the shop (before poisoning)
+docker compose exec client1 nslookup shop.lab 10.10.0.53
+# [...] 10.20.0.80
+
+# ARP-redirect client1's view of the resolver (10.10.0.53) to tool-node. This is what puts tool-node in the query path.
+docker compose exec client1 ip neigh replace 10.10.0.53 lladdr "$TOOL_MAC" dev eth0
+
+# Start the DNS module. --dns-spoof-role client is for faking client->cache query, --dns-spoof-role resolver is for cache->authorative query
+docker compose exec tool-node bash -c '
+  python3 -m nettool --modules dns --interface eth0 \
+    --domain shop.lab=10.10.0.66 --dns-spoof-role client
+'
+```
+
+Leave the above running, then open another terminal and perform a lookup on client again
+
+```bash
+# The spoofed one
+docker compose exec client1 nslookup shop.lab 10.10.0.53
+# [...] 10.10.0.66 <- Tool node's address
+
+# The other non-spoofed one
+docker compose exec client1 nslookup bank.lab 10.10.0.53
+# [...] 10.20.0.80 <- real configured bank.lab address
+```
